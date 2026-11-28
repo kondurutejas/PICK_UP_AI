@@ -26,5 +26,9 @@ export async function requireProjectAccess(projectId: string) {
 }
 
 export function errorResponse(msg: string, status = 400) {
-  return NextResponse.json({ error: msg }, { status });
+  // In production, never leak internal details
+  const safeMsg = process.env.NODE_ENV === 'production' && status >= 500
+    ? 'Internal server error'
+    : msg;
+  return NextResponse.json({ error: safeMsg }, { status });
 }
