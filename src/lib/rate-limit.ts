@@ -6,13 +6,15 @@ interface RateLimitEntry { timestamps: number[] }
 const buckets = new Map<string, RateLimitEntry>();
 
 // Evict old entries every 5 minutes to prevent memory leak
-setInterval(() => {
-  const cutoff = Date.now() - 600_000; // 10 min
-  buckets.forEach((entry, key) => {
-    entry.timestamps = entry.timestamps.filter(t => t > cutoff);
-    if (!entry.timestamps.length) buckets.delete(key);
-  });
-}, 300_000);
+if (typeof setInterval !== 'undefined') {
+  setInterval(() => {
+    const cutoff = Date.now() - 600_000; // 10 min
+    buckets.forEach((entry, key) => {
+      entry.timestamps = entry.timestamps.filter(t => t > cutoff);
+      if (!entry.timestamps.length) buckets.delete(key);
+    });
+  }, 300_000);
+}
 
 interface RateLimitOptions {
   /** Unique key for the bucket (e.g. `login:${ip}`) */
